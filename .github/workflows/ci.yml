@@ -95,7 +95,8 @@ jobs:
   skill:
     name: skill on python ${{ matrix.python }}
     needs: changes
-    runs-on: ubuntu-latest
+    # Python 3.9 is unavailable on the Ubuntu 26.04 latest image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
