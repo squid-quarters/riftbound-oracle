@@ -11,6 +11,10 @@ const workflows = Object.fromEntries(
 );
 
 describe("workflow trust boundaries", () => {
+  it("keeps the Python 3.9 floor on a supported runner image", () => {
+    expect(workflows["ci.yml"].jobs.skill["runs-on"]).toBe("ubuntu-24.04");
+    expect(workflows["ci.yml"].jobs.skill.strategy.matrix.python).toContain("3.9");
+  });
   for (const [name, workflow] of Object.entries(workflows)) {
     it(`${name} uses immutable action revisions`, () => {
       for (const job of Object.values(workflow.jobs) as { steps: { uses?: string }[] }[]) {
