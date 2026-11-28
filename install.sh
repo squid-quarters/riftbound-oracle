@@ -108,26 +108,26 @@ for SKILL in $SKILLS; do
   # --- Download and verify --------------------------------------------------
   curl -fsSL "$BASE/$ASSET" -o "$TMP/$ASSET" || die "download failed: $BASE/$ASSET"
 
-  if curl -fsSL "$BASE/$ASSET.sha256" -o "$TMP/$ASSET.sha256" 2>/dev/null; then
-    EXPECTED=$(cut -d' ' -f1 < "$TMP/$ASSET.sha256")
-    if command -v shasum >/dev/null 2>&1; then
-      ACTUAL=$(shasum -a 256 "$TMP/$ASSET" | cut -d' ' -f1)
-    elif command -v sha256sum >/dev/null 2>&1; then
-      ACTUAL=$(sha256sum "$TMP/$ASSET" | cut -d' ' -f1)
-    else
-      ACTUAL=""
-      warn "no shasum or sha256sum — cannot verify the download"
-    fi
-    if [ -n "$ACTUAL" ] && [ "$ACTUAL" != "$EXPECTED" ]; then
-      die "checksum mismatch for $ASSET
-  expected $EXPECTED
-  got      $ACTUAL
+  curl -fsSL "$BASE/$ASSET.sha256" -o "$TMP/$ASSET.sha256" \
+    || die "published checksum unavailable for $ASSET — refusing to install"
+  EXPECTED=$(cut -d' ' -f1 < "$TMP/$ASSET.sha256")
+  # Python 3.9+ was checked above. Its standard-library SHA-256 avoids a
+  # platform-dependent hash-tool fallback that could silently skip integrity.
+  ACTUAL=$("$PY" - "$TMP/$ASSET" <<'PYHASH'
+import hashlib
+import sys
+with open(sys.argv[1], "rb") as archive:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: archive.read(1024 * 1024), b""):
+        digest.update(chunk)
+print(digest.hexdigest())
+PYHASH
+  ) || die "could not hash $ASSET — refusing to install"
+  if [ "$ACTUAL" != "$EXPECTED" ]; then
+    die "checksum mismatch for $ASSET
 Refusing to install. Report this at https://github.com/$REPO/issues"
-    fi
-    [ -n "$ACTUAL" ] && say "Checksum verified."
-  else
-    warn "no published checksum for $ASSET — proceeding unverified"
   fi
+  say "Checksum verified."
 
   # --- Install --------------------------------------------------------------
   mkdir -p "$DIR"
