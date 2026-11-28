@@ -100,3 +100,23 @@ Semver against the **skill's behaviour**, not the corpus:
 - **major** — a change that breaks an existing install or the answer schema
 
 A rules update alone is a patch, even though it is the headline in the changelog.
+
+## Pages artifact and site recovery
+
+`site/build.py` regenerates the reviewed corpus and samples. The Pages
+workflow checks the committed tree for drift before staging the served copy.
+`site/secure_artifact.py` adds early resource and referrer policies to that
+copy. The samples in the repository retain the exact renderer output. The
+served policies permit local styling, same-origin rulebook frames and card
+images from Riot's CDN. The rulebook search and report clipboard and overlay
+scripts run against reviewed CSP hashes. A script change requires reviewing
+and updating the corresponding hash. GitHub Pages controls response headers.
+A framing policy for the entire site and MIME sniffing protection require
+control of those headers at the serving layer.
+
+Before publication, retain the known-good source commit and complete Pages
+artifact. Build and serve the new artifact locally under `/riftbound-oracle/`.
+Test the landing page, rulebook search and a sample report. Restore and
+serve the retained copy at the same local URL. To recover published Pages,
+the owner can approve a revert through `main` to trigger the workflow and
+repeat those checks against the new deployment.

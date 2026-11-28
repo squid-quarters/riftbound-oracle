@@ -324,6 +324,7 @@ jobs:
           # that watch its two verifiers go red.
           python3 site/build.py
           python3 site/build_test.py
+          python3 site/secure_artifact_test.py
           DRIFT="$(git status --porcelain -- site/)"
           if [ -n "$DRIFT" ]; then
             echo "::error::site/ does not match what site/build.py produces."
