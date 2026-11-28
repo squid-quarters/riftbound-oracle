@@ -100,3 +100,40 @@ Semver against the **skill's behaviour**, not the corpus:
 - **major** — a change that breaks an existing install or the answer schema
 
 A rules update alone is a patch, even though it is the headline in the changelog.
+
+## Verified installation and recovery before publication
+
+Build both ZIPs and their SHA-256 files from the exact reviewed candidate. Before
+publishing, use a disposable installation directory and the candidate installer:
+install both skills, run their selftests, replace them with a second candidate,
+and rehearse a failed update. `src/__tests__/install-recovery.test.ts` exercises
+the real shell consumer with synthetic local releases, including a second-skill
+selftest failure, invalid ZIP entries, and failure after the first activation.
+The previous selection and its saved test data must survive. Repeat with the real candidate
+archives before publishing; do not use a personal agent configuration directory.
+
+The installer verifies every download, extracts only ordinary files beneath the
+expected skill root, and selftests all selected skills before replacing any.
+Activation uses renames on the installation filesystem and rolls back the entire
+selection if a later activation fails. `--no-verify` skips selftests only; it does
+not skip checksum or archive validation. A successful upgrade replaces the old
+skill folders, including local edits: copy any personal additions elsewhere first.
+To downgrade deliberately, install a previously reviewed, checksummed release with
+`--version vX.Y.Z --force` and run its selftests.
+
+If a hard interruption leaves `.riftbound-install.lock`, stop any installer
+that is still running and preserve the installation root before inspecting it.
+The lock’s `transaction` file names the staging directory. A `committed` or
+`rolled-back` marker in the lock means the active selection has already been
+resolved. Keep the active selection and discard only the retained transaction
+and lock after checking the skills. Without a marker, `journal.json` records
+which skills originally existed. Move current candidates aside and restore
+the matching folders from `backups/`. If a skill originally existed and no
+backup exists, its original folder was either untouched or already restored.
+If it originally did not exist, remove any newly activated copy from the
+active selection. If there is no journal, activation had not begun.
+
+Run both selftests before clearing the lock. An incomplete rollback retains
+its recovery files. Handled signals and ordinary activation errors roll back
+automatically. A sudden power loss can interrupt filesystem writes, so verify
+both skills and keep an independent whole-directory backup before upgrading.
