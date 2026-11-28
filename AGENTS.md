@@ -1,5 +1,14 @@
 # Riftbound Oracle
 
+Read the [adopted common review and integration rules](https://github.com/squid-quarters/.github/blob/9efdabfe3ffe356c9bd82f7f8ef0a71ef0531b7b/REVIEW.md) before working on changes. Apply the local rules below.
+
+Project work uses the common tier. The public delivery tier applies to the
+installable skills and the published Pages site. Check whether edits can reach
+users through the installer that tracks `main` or the Pages workflow, and
+obtain owner approval before a merge with either production effect. See
+[release and installation procedures](docs/releasing.md) and the
+[maintainer verification batteries](docs/maintaining.md).
+
 A pipeline that turns Riftbound TCG source material (cards, rules, tournament
 guidelines) into a structured, addressable corpus, plus a Claude Code skill that
 answers rules questions against it with mechanically verified citations.
@@ -151,7 +160,7 @@ It only creates or updates, never deletes — `raw/` may hold curated sources
 this pipeline doesn't manage. Syncing is only half the job: changed sources
 still need an agent to ingest them into the wiki's `pages/`.
 
-## Agentic Engineering Practices
+## Local testing and skill requirements
 
 - **All new features must include unit tests.** Don't write token/trivial tests — focus on tests that verify meaningful behavior and catch real regressions. If a feature has logic worth building, it has logic worth testing.
 - **Before finishing any task, ensure all tests pass and there are no errors.** Run the full test suite and fix any failures before considering work complete. Do not leave broken tests for someone else to clean up.
