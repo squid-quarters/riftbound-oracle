@@ -580,3 +580,20 @@ docs/                    these documents
 | `RIFTCODEX_API_URL` | Riftcodex API base (default `https://api.riftcodex.com`) |
 | `RIFTBOUND_CORPUS` | override where the rebuild path reads source markdown |
 | `VAULT_RAW_DIR` | optional Obsidian wiki `raw/` folder for `vault-sync` |
+
+## Optional PDF extraction environment
+
+The released skills retain Python 3.9 support. The maintainer-only PDF
+extractor uses a separate Python 3.13 environment with reviewed wheels.
+
+```sh
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+python scripts/pdf-extract_test.py
+```
+
+The pipeline uses `.venv/bin/python3` when available and falls back to
+`python3` on PATH. To refresh its dependencies, review
+`requirements.in`, regenerate the lock using the command at the top of
+`requirements.txt`, and repeat the wheel install, advisory scan and PDF test.
