@@ -95,7 +95,7 @@ jobs:
   skill:
     name: skill on python ${{ matrix.python }}
     needs: changes
-    # Keep the documented Python 3.9 floor on a runner with hosted binaries.
+    # Python 3.9 is unavailable on the Ubuntu 26.04 latest image.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
