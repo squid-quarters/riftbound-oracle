@@ -45,11 +45,11 @@ describe("install.sh", () => {
     // The whole point of publishing a .sha256 is that something checks it.
     expect(SH).toMatch(/checksum mismatch/);
     expect(SH).toMatch(/"\$ACTUAL" != "\$EXPECTED"/);
-    expect(SH.indexOf("checksum mismatch")).toBeLessThan(SH.indexOf("unzip -q"));
+    expect(SH.indexOf("checksum mismatch")).toBeLessThan(SH.indexOf("PYINSTALL"));
   });
 
   it("verifies the install by running the selftest", () => {
-    expect(SH).toMatch(/"\$CLI" selftest/);
+    expect(SH).toContain('str(cli), "selftest"');
     expect(SH).toMatch(/not trustworthy/);
   });
 
