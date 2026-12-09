@@ -28,7 +28,10 @@ describe("workflow trust boundaries", () => {
   it("grants Pages publication privileges only to deployment", () => {
     const pages = workflows["pages.yml"];
     expect(pages.permissions).toEqual({ contents: "read" });
-    expect(pages.jobs.build.permissions).toBeUndefined();
+    expect(pages.jobs.build.permissions).toEqual({
+      contents: "read",
+      pages: "read",
+    });
     expect(pages.jobs.deploy.permissions).toEqual({ pages: "write", "id-token": "write" });
     expect(pages.jobs.build.if).toBe("github.ref == 'refs/heads/main'");
     expect(pages.jobs.deploy.if).toBe("github.ref == 'refs/heads/main'");

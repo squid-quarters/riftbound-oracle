@@ -31,6 +31,10 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      # configure-pages reads the existing site with the job token.
+      pages: read
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
