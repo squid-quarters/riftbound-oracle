@@ -63,7 +63,8 @@ jobs:
   regenerate:
     needs: detect
     if: github.ref == 'refs/heads/main' && (needs.detect.outputs.changed == 'true' || inputs.force)
-    runs-on: ubuntu-latest
+    # The refresh job also uses Python 3.9, unavailable on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       pull-requests: write
